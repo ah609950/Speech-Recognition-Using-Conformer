@@ -11,4 +11,4 @@ scratch.py
 outputs/
 
 # large LibriSpeech audio (guide: keep out of Git)
-data/raw/
+data/raw/.ipynb_checkpoints/
