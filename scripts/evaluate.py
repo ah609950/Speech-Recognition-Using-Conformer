@@ -18,22 +18,7 @@ from conformer_asr.config import load_all
 from conformer_asr.data.dataloader import create_dataloader
 from conformer_asr.data.tokenizer import Tokenizer
 from conformer_asr.evaluation import GreedyRNNTDecoder, evaluate
-from conformer_asr.models.conformer import ConformerTransducer
-
-def load_model(checkpoint_path, model_cfg, tokenizer, device):
-    """Rebuild the model exactly as in training, then load the trained weights"""
-    ckpt = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
-    model = ConformerTransducer.from_config(model_cfg, tokenizer.vocab_size, tokenizer.blank_id)
-    model.load_state_dict(ckpt["model"])
-    model.to(device).eval()
-    info = {
-        "checkpoint": str(checkpoint_path),
-        "global_step": ckpt.get("global_step"),
-        "epoch": ckpt.get("epoch"),
-        "val_wer_at_save": ckpt.get("val_wer"),
-        "parameters": sum(p.numel() for p in model.parameters()),
-    }
-    return model, info
+from conformer_asr.evaluation.evaluator import load_model
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
