@@ -204,12 +204,29 @@ def main():
         # from conformer_asr.data import create_dataloader
         # train_loader = create_dataloader(data_config, split="train", ...)
         # val_loader = create_dataloader(data_config, split="dev", ...)
-        logger.error(
-            "Real data loaders not yet available. "
-            "Student 1's data pipeline is incomplete. "
-            "Use --dummy for integration testing."
+        from conformer_asr.data import create_dataloader
+        repo_root = Path(args.config_dir).resolve().parent
+        train_loader = create_dataloader(
+            data_config["pilot_train_splits"],
+            data_cfg=data_config,
+            train=True,
+            repo_root=repo_root,
+            seed=training_config.get("seed", 42),
         )
-        sys.exit(1)
+        # Use train-clean-100 for validation too if dev-clean isn't downloaded
+        dev_splits = data_config["dev_splits"][:1]  # ["dev-clean"]
+        try:
+            val_loader = create_dataloader(
+                dev_splits, data_cfg=data_config, train=False, repo_root=repo_root,
+            )
+        except FileNotFoundError:
+            logger.warning("dev-clean not found, using train-clean-100 subset for validation")
+            val_loader = create_dataloader(
+                data_config["pilot_train_splits"], data_cfg=data_config, train=False, repo_root=repo_root,
+            )
+        vocab_size = train_loader.dataset.tokenizer.vocab_size
+        logger.info(f"Loaded {len(train_loader.dataset)} train, "
+                    f"{len(val_loader.dataset)} val utterances, vocab={vocab_size}")
 
     # --- Merge encoder_dim into training config for scheduler ---
     encoder_dim = model_config.get("encoder_dim", 144)

@@ -55,7 +55,7 @@ dataloader:
   max_frames_per_batch: null    # e.g. 40000: dynamic batches capped at B * T_max feature frames
   bucket_by_length: true        # training: batch utterances of similar duration (less padding)
   bucket_size_multiplier: 100   # sort within random pools of batch_size * multiplier utterances
-  max_duration_s: null          # training only: drop longer utterances (null keeps all)
+  max_duration_s: 10.0          # training only: drop longer utterances (null keeps all)
   num_workers: 4
   pin_memory: true
   drop_last: false

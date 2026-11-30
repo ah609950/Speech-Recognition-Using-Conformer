@@ -61,7 +61,7 @@ class RNNTLoss(torch.nn.Module):
         #   logit_lengths: (B,) int32
         #   target_lengths: (B,) int32
         loss = torchaudio.functional.rnnt_loss(
-            logits=logits.float(),
+            logits=logits,
             targets=targets.to(torch.int32),
             logit_lengths=logit_lengths.to(torch.int32),
             target_lengths=target_lengths.to(torch.int32),
