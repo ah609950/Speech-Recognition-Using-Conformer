@@ -8,6 +8,8 @@ import torch
 
 from .metrics import corpus_error_rates
 
+from conformer_asr.models.conformer import ConformerTransducer
+
 @torch.inference_mode()
 def evaluate(model, decoder, dataloader, device, output_dir, split, tag=""):
     model.eval() # dropout/SpecAugment off
@@ -35,3 +37,18 @@ def evaluate(model, decoder, dataloader, device, output_dir, split, tag=""):
         json.dump(result, f, indent=2)
     
     return result
+
+def load_model(checkpoint_path, model_cfg, tokenizer, device):
+    """Rebuild the model exactly as in training, then load the trained weights"""
+    ckpt = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
+    model = ConformerTransducer.from_config(model_cfg, tokenizer.vocab_size, tokenizer.blank_id)
+    model.load_state_dict(ckpt["model"])
+    model.to(device).eval()
+    info = {
+        "checkpoint": str(checkpoint_path),
+        "global_step": ckpt.get("global_step"),
+        "epoch": ckpt.get("epoch"),
+        "val_wer_at_save": ckpt.get("val_wer"),
+        "parameters": sum(p.numel() for p in model.parameters()),
+    }
+    return model, info
