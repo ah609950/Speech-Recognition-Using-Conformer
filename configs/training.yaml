@@ -6,8 +6,8 @@ device: cuda
 seed: 42
 
 # --- Batch and data ---
-batch_size: 4  # Pilot starting point, not a published paper setting.
-grad_accum_steps: 1  # Increase if batch_size=1 for small GPUs.
+batch_size: 1  # Pilot starting point, not a published paper setting.
+grad_accum_steps: 4  # Increase if batch_size=1 for small GPUs.
 
 # --- Adam optimizer (Section 3.2 of Gulati et al.) ---
 adam_betas: [0.9, 0.98]
@@ -26,7 +26,7 @@ max_steps: null  # null = unlimited (train for num_epochs).
 grad_clip_norm: 5.0
 
 # --- Mixed precision ---
-use_amp: false  # Set true for faster training on Ampere+ GPUs.
+use_amp: true  # Set true for faster training on Ampere+ GPUs.
 
 # --- Logging ---
 log_every_n_steps: 100
